@@ -7,7 +7,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { describe, expect, it } from "vitest";
 
-import { limitUserStatusInputText } from "./userStatus";
+import { countUserStatusGraphemes, limitUserStatusInputText } from "./userStatus";
 
 describe("limitUserStatusInputText", () => {
     const family = "👨‍👩‍👧‍👦";
@@ -35,5 +35,33 @@ describe("limitUserStatusInputText", () => {
         expect(limitUserStatusInputText(family.repeat(30))).toBe(family.repeat(10));
         expect(new TextEncoder().encode(family.repeat(10)).length).toBeLessThanOrEqual(256);
         expect(new TextEncoder().encode(family.repeat(11)).length).toBeGreaterThan(256);
+    });
+});
+
+describe("countUserStatusGraphemes", () => {
+    const family = "👨‍👩‍👧‍👦";
+    const grin = "😀";
+
+    it("counts an empty string as zero", () => {
+        expect(countUserStatusGraphemes("")).toBe(0);
+    });
+
+    it("counts ASCII characters", () => {
+        expect(countUserStatusGraphemes("a")).toBe(1);
+        expect(countUserStatusGraphemes("hello")).toBe(5);
+    });
+
+    it("counts a grinning emoji as one grapheme", () => {
+        expect(grin).toHaveLength(2);
+        expect(countUserStatusGraphemes(grin)).toBe(1);
+    });
+
+    it("counts a ZWJ family emoji as one grapheme", () => {
+        expect(family.length).toBeGreaterThan(2);
+        expect(countUserStatusGraphemes(family)).toBe(1);
+    });
+
+    it("counts 30 ASCII characters as 30", () => {
+        expect(countUserStatusGraphemes("a".repeat(30))).toBe(30);
     });
 });

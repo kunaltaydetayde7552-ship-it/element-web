@@ -24,7 +24,7 @@ export interface UserStatus {
  * MSC4426 product guideline: custom status text is intended to be around 30 characters.
  * Element Web treats this as 30 Unicode grapheme clusters.
  */
-const MAX_USER_STATUS_GRAPHEMES = 30;
+export const MAX_USER_STATUS_GRAPHEMES = 30;
 
 /**
  * MSC4426 protocol maximum for the `text` field, in UTF-8 bytes.
@@ -52,4 +52,11 @@ export function limitUserStatusInputText(text: string): string {
         end = index + segment.length;
     }
     return text;
+}
+
+/**
+ * Counts the grapheme clusters in a status text, the unit the input limit is expressed in.
+ */
+export function countUserStatusGraphemes(text: string): number {
+    return [...graphemeSegmenter.segment(text)].length;
 }

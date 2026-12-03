@@ -169,6 +169,47 @@ describe("CustomStatusView", () => {
         expect(await screen.findByRole("heading", { name: "Frequently Used" })).toBeInTheDocument();
     });
 
+    it("shows a 0/30 length hint when the editor opens", () => {
+        render(<CustomStatusView onSave={vi.fn()} onCancel={vi.fn()} />);
+        expect(screen.getByText("0/30 characters")).toBeInTheDocument();
+    });
+
+    it("updates the length hint as the user types", async () => {
+        render(<CustomStatusView onSave={vi.fn()} onCancel={vi.fn()} />);
+        const input = screen.getByRole("textbox");
+
+        await userEvent.type(input, "hello");
+
+        expect(screen.getByText("5/30 characters")).toBeInTheDocument();
+        expect(input).toHaveAccessibleDescription(expect.stringContaining("5/30"));
+    });
+
+    it("counts a pasted ZWJ family emoji as one character in the length hint", async () => {
+        const family = "👨‍👩‍👧‍👦";
+        expect(family.length).toBeGreaterThan(2);
+
+        render(<CustomStatusView onSave={vi.fn()} onCancel={vi.fn()} />);
+        const input = screen.getByRole("textbox");
+        await userEvent.click(input);
+        await userEvent.paste(family);
+
+        expect(input).toHaveValue(family);
+        expect(screen.getByText("1/30 characters")).toBeInTheDocument();
+    });
+
+    it("keeps the length hint at 30/30 when further input is rejected", async () => {
+        render(<CustomStatusView onSave={vi.fn()} onCancel={vi.fn()} />);
+        const input = screen.getByRole("textbox");
+
+        await userEvent.type(input, "a".repeat(30));
+        expect(input).toHaveValue("a".repeat(30));
+        expect(screen.getByText("30/30 characters")).toBeInTheDocument();
+
+        await userEvent.type(input, "b");
+        expect(input).toHaveValue("a".repeat(30));
+        expect(screen.getByText("30/30 characters")).toBeInTheDocument();
+    });
+
     it("records the chosen emoji as recently used", async () => {
         const onRecordRecentEmoji = vi.fn();
         render(<CustomStatusView onSave={vi.fn()} onCancel={vi.fn()} onRecordRecentEmoji={onRecordRecentEmoji} />);

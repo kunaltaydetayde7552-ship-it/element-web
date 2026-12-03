@@ -9,7 +9,9 @@
     display: flex;
     width: 100%;
     flex-direction: row !important;
-    align-items: center;
+    /* The length hint sits under the input and makes the field taller than the
+       emoji button. Align to the start so the button stays with the input. */
+    align-items: flex-start;
     gap: var(--cpd-space-2x);
     /* Match the 28px tall box the trigger/pill float in so nothing shifts vertically */
     min-height: 28px;
@@ -47,6 +49,10 @@
 .action {
     flex-shrink: 0;
     cursor: pointer;
+    /* Center the link on the text control, which matches the emoji button's height. */
+    display: inline-flex;
+    align-items: center;
+    height: 48px;
 }
 
 /* The picker sizes itself (340x450); drop the menu's default padding so it fills the popover */

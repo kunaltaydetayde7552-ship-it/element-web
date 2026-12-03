@@ -6,11 +6,11 @@
  */
 
 import React, { type JSX, useCallback, useState } from "react";
-import { Field, Link, Menu, Root, TextControl } from "@vector-im/compound-web";
+import { Field, HelpMessage, Link, Menu, Root, TextControl } from "@vector-im/compound-web";
 
 import { _t, type UserStatus } from "..";
 import { EmojiPicker } from "../core/EmojiPicker";
-import { limitUserStatusInputText } from "../core/userStatus";
+import { countUserStatusGraphemes, limitUserStatusInputText, MAX_USER_STATUS_GRAPHEMES } from "../core/userStatus";
 import styles from "./CustomStatusView.module.css";
 import classNames from "classnames";
 
@@ -132,6 +132,12 @@ export function CustomStatusView({
                     aria-required="true"
                     autoFocus
                 />
+                <HelpMessage>
+                    {_t("status|set_status|custom_status_length", {
+                        current: countUserStatusGraphemes(text),
+                        max: MAX_USER_STATUS_GRAPHEMES,
+                    })}
+                </HelpMessage>
             </Field>
             <Link
                 kind="primary"

@@ -6,8 +6,8 @@
  */
 
 .reactionsRowButton {
-    display: inline-flex;
     all: unset;
+    display: inline-flex;
     cursor: pointer;
     line-height: var(--cpd-font-size-heading-sm);
     padding: 1px var(--cpd-space-1-5x);

@@ -6,7 +6,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React, { type ContextType } from "react";
-import { type Room } from "matrix-js-sdk/src/matrix";
+import { JoinRule, type Room } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 
 import { _t } from "../../../../../languageHandler";
@@ -20,6 +20,7 @@ import { SettingsSubsection } from "../../shared/SettingsSubsection";
 import SettingsTab from "../SettingsTab";
 import { SettingsSection } from "../../shared/SettingsSection";
 import { MediaPreviewAccountSettings } from "../user/MediaPreviewAccountSettings";
+import DMRoomMap from "../../../../../utils/DMRoomMap";
 
 interface IProps {
     room: Room;
@@ -57,6 +58,8 @@ export default class GeneralRoomSettingsTab extends React.Component<IProps, ISta
         const canSetAliases = true; // Previously, we arbitrarily only allowed admins to do this
         const canSetCanonical = room.currentState.mayClientSendStateEvent("m.room.canonical_alias", client);
         const canonicalAliasEv = room.currentState.getStateEvents("m.room.canonical_alias", "") ?? undefined;
+        const isDirectMessage = !!DMRoomMap.shared().getUserIdForRoomId(room.roomId);
+        const isInviteOnly = room.getJoinRule() === JoinRule.Invite;
 
         let leaveSection;
         if (room.getMyMembership() === KnownMembership.Join) {
@@ -75,14 +78,17 @@ export default class GeneralRoomSettingsTab extends React.Component<IProps, ISta
                     <RoomProfileSettings roomId={room.roomId} />
                 </SettingsSection>
 
-                <SettingsSection heading={_t("room_settings|general|aliases_section")}>
-                    <AliasSettings
-                        roomId={room.roomId}
-                        canSetCanonicalAlias={canSetCanonical}
-                        canSetAliases={canSetAliases}
-                        canonicalAliasEvent={canonicalAliasEv}
-                    />
-                </SettingsSection>
+                {!isDirectMessage && (
+                    <SettingsSection heading={_t("room_settings|general|aliases_section")}>
+                        <AliasSettings
+                            roomId={room.roomId}
+                            canSetCanonicalAlias={canSetCanonical}
+                            canSetAliases={canSetAliases}
+                            canonicalAliasEvent={canonicalAliasEv}
+                            hidePublishSetting={isInviteOnly}
+                        />
+                    </SettingsSection>
+                )}
 
                 <SettingsSection heading={_t("room_settings|general|other_section")}>
                     <SettingsSubsection heading={_t("common|moderation_and_safety")} legacy={false}>
